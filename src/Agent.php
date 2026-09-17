@@ -538,7 +538,9 @@ class Agent
             return '';
         }
 
-        $facts = (new ContextFiles(resolve(Paths::class)->base, $paths, $budget))->factsFor($text);
+        $record = (int) $settings->get('wszdb-flarumaichat.record_chars');
+
+        $facts = (new ContextFiles(resolve(Paths::class)->base, $paths, $budget, $record))->factsFor($text);
 
         resolve('log')->info('[ChatGPT] Local context', ['chars' => strlen($facts)]);
 

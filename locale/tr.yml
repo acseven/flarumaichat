@@ -84,6 +84,8 @@ wszdb-flarumaichat:
       related_threads_count_help: How many related threads to quote at most. Default is 2.
       context_chars_label: Context characters
       context_chars_help: How much of the data files, linked threads and related threads one prompt may carry, in characters (6000 is roughly 1500 tokens). Raise it only as far as the model's context window allows.
+      record_chars_label: Characters per record
+      record_chars_help: How much of one record -- one section of a markdown file, one row of a list file -- a prompt may carry, in characters. A longer record is cut at the last whole line that fits. Raise it for files written as prose, lower it to fit more records in the context budget.
       history_chars_label: History characters
       history_chars_help: How much of the discussion's earlier posts one prompt may carry, newest first, in characters. Default is 8000.
       tools_enabled_label: Let the model call tools

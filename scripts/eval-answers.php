@@ -67,7 +67,8 @@ $budget = (int) $settings->get('wszdb-flarumaichat.context_chars') ?: ContextFil
 $head = trim((string) $settings->get('wszdb-flarumaichat.role')) . "\n\n" . Fence::rule();
 $template = trim((string) $settings->get('wszdb-flarumaichat.prompt'));
 
-$facts = new ContextFiles($root, (string) $settings->get('wszdb-flarumaichat.context_files'), $budget);
+$record = (int) $settings->get('wszdb-flarumaichat.record_chars');
+$facts = new ContextFiles($root, (string) $settings->get('wszdb-flarumaichat.context_files'), $budget, $record);
 
 $pass = 0;
 $fail = [];

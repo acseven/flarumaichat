@@ -442,6 +442,13 @@ export default class ChatGptSettings extends ExtensionPage {
               default: 6000,
             })}
             {this.buildSettingComponent({
+              setting: 'wszdb-flarumaichat.record_chars',
+              type: 'number',
+              label: app.translator.trans('wszdb-flarumaichat.admin.settings.record_chars_label'),
+              help: app.translator.trans('wszdb-flarumaichat.admin.settings.record_chars_help'),
+              default: 400,
+            })}
+            {this.buildSettingComponent({
               setting: 'wszdb-flarumaichat.history_chars',
               type: 'number',
               label: app.translator.trans('wszdb-flarumaichat.admin.settings.history_chars_label'),

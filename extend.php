@@ -88,6 +88,8 @@ return [
         // characters of local data the prompt may carry, across files,
         // linked threads and related threads
         ->default('wszdb-flarumaichat.context_chars', 6000)
+        // characters one record -- one markdown section, one list row -- may carry
+        ->default('wszdb-flarumaichat.record_chars', 400)
         // characters of same-discussion history one prompt may carry
         ->default('wszdb-flarumaichat.history_chars', 8000)
         // quote threads of this forum that a post links to

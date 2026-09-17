@@ -48,8 +48,12 @@ class ContextFiles
     public function __construct(
         private string $baseDir,
         private string $paths,
-        private int $maxTotalChars = self::MAX_TOTAL_CHARS
+        private int $maxTotalChars = self::MAX_TOTAL_CHARS,
+        private int $maxRecordChars = self::MAX_RECORD_CHARS
     ) {
+        if ($this->maxRecordChars < 1) {
+            $this->maxRecordChars = self::MAX_RECORD_CHARS;
+        }
     }
 
     /**
@@ -450,7 +454,7 @@ class ContextFiles
         $dropped = false;
 
         foreach ($lines as $line) {
-            if (strlen($out) + strlen($line) + 1 > self::MAX_RECORD_CHARS) {
+            if (strlen($out) + strlen($line) + 1 > $this->maxRecordChars) {
                 $dropped = true;
                 break;
             }

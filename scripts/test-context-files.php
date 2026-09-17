@@ -135,6 +135,22 @@ assert($facts($base . '/secret.json', 'Outside') === '', 'absolute paths must be
 @symlink($base . '/secret.json', $base . '/data/linked.json');
 assert(str_contains($facts('linked.json', 'Outside'), 'id: nope'), 'a symlink inside the base is followed');
 
+// the record cap is an argument: a prose section survives whole when it fits
+file_put_contents($base . '/data/prose.md', "## Long section on widgets\n\n"
+    . str_repeat("Widgets are made of parts and each line here is prose.\n", 12) . "Source: example\n\n"
+    . "## Something else entirely\n\nGrommets and flanges, nothing to do with the question.\n");
+
+$narrow = (new ContextFiles($base . '/data', 'prose.md'))->factsFor('tell me about widgets');
+assert(str_contains($narrow, '…'), 'the default cap cuts a long section');
+
+$wide = (new ContextFiles($base . '/data', 'prose.md', ContextFiles::MAX_TOTAL_CHARS, 2000))->factsFor('tell me about widgets');
+assert(! str_contains($wide, '…'), 'a raised cap carries the whole section');
+assert(str_contains($wide, 'Source: example'), 'the last line survives the raised cap');
+assert(strlen($wide) > strlen($narrow), 'the raised cap carries more');
+
+$zero = (new ContextFiles($base . '/data', 'prose.md', ContextFiles::MAX_TOTAL_CHARS, 0))->factsFor('tell me about widgets');
+assert($zero === $narrow, 'a cap of zero falls back to the default');
+
 // the budget bounds what one prompt carries
 $tight = (new ContextFiles($base . '/data', 'notes.txt', 20))->factsFor('anything');
 assert($tight !== '' && strlen($tight) < 200, 'a small budget cuts the block down');
