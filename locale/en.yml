@@ -93,9 +93,9 @@ wszdb-flarumaichat:
       mentions_label: Answer when called by name
       mentions_help: 'Off by default. When on, a post that mentions the assistant is answered even after it has used up its reply count for that discussion, and whether or not it keeps answering replies on its own. Members of a group that holds the asking-by-hand override are answered past a group or tag block as well, and past the tags the assistant is otherwise kept to. Private discussions stay closed, and the member still needs permission to use the assistant. Requires the Mentions extension for the @ autocomplete, though a plain @username in the text is read as a call too.'
       web_search_label: Web search
-      web_search_help: Let the model search the web while it answers. GLM models only, charged per search by z.ai, and it adds seconds to the answer.
+      web_search_help: "Let the model search and read pages of the domains listed below while it answers, through z.ai's search and reader endpoints (the same API key; charged per call by z.ai, and it adds seconds to the answer). GLM's built-in web search tool is not used: it is accepted and silently ignored."
       web_search_domains_label: Search only these domains
-      web_search_domains_help: "One domain per line, for example chdk.fandom.com. Leave empty to search the whole web."
+      web_search_domains_help: "One domain per line, for example chdk.fandom.com. Sub-domains are included. Required: with no domain listed, the web tools stay off."
       glm_thinking_label: GLM thinking
       glm_thinking_help: Only for GLM models. Lets the model reason before answering. Slower (~70s vs ~15s) and the thinking tokens count against Max Tokens, so raise Max Tokens if you turn this on. Default is off.
       reply_in_private_label: Reply in private discussions

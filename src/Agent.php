@@ -22,6 +22,9 @@ class Agent
     /** Who asked, for the reads that happen after the prompt is built (tools). */
     private ?User $currentAsker = null;
 
+    /** @var WebTools|false|null null = not built yet, false = off */
+    private WebTools|false|null $webTools = null;
+
     public function __construct(
         public readonly User $user,
         protected ?Client    $client = null,
@@ -275,16 +278,6 @@ class Agent
     }
 
 
-    /**
-     * The domain list as z.ai wants it: comma separated, no blanks.
-     */
-    private function searchDomains(string $domains): string
-    {
-        $list = array_filter(array_map('trim', preg_split('/[\r\n,]+/', $domains)));
-
-        return implode(',', $list);
-    }
-
     private function sendCompletionRequest(array $messages)
     {
         $log = resolve('log');
@@ -293,7 +286,7 @@ class Agent
             $response = $this->chat($messages, $this->extraParams());
 
             // the tool loop: bounded by executions, each round still billed
-            if ($this->toolsEnabled()) {
+            if ($this->toolsEnabled() || $this->webTools()) {
                 $response = $this->runTools($messages, $response);
             }
 
@@ -363,36 +356,33 @@ class Agent
     }
 
     /**
-     * Provider-native and function tools together: the GLM web search entry is
-     * merged with, never overwritten by, the function definitions.
+     * The function tools offered: the thread tools when tools_enabled is on,
+     * the web tools when web search is on with a domain list. GLM's native
+     * `web_search` tool entry is not sent: it is accepted and silently ignored.
      */
     private function extraParams(): array
     {
-        $params = [];
-        $settings = resolve(SettingsRepositoryInterface::class);
+        $tools = array_merge(
+            $this->toolsEnabled() ? Tools::definitions() : [],
+            $this->webTools()?->definitions() ?? []
+        );
 
-        if (str_starts_with(strtolower($this->model), 'glm') && $settings->get('wszdb-flarumaichat.web_search')) {
-            $search = ['enable' => true];
-            $domains = $this->searchDomains((string) $settings->get('wszdb-flarumaichat.web_search_domains'));
-
-            if ($domains !== '') {
-                $search['search_domain_filter'] = $domains;
-            }
-
-            $params['tools'] = [['type' => 'web_search', 'web_search' => $search]];
-        }
-
-        if ($this->toolsEnabled()) {
-            $params['tools'] = array_merge($params['tools'] ?? [], Tools::definitions());
-            $params['tool_choice'] = 'auto';
-        }
-
-        return $params;
+        return $tools ? ['tools' => $tools, 'tool_choice' => 'auto'] : [];
     }
 
     private function toolsEnabled(): bool
     {
         return (bool) resolve(SettingsRepositoryInterface::class)->get('wszdb-flarumaichat.tools_enabled');
+    }
+
+    /** Built once per answer; null when web search is off or has no domains. */
+    private function webTools(): ?WebTools
+    {
+        if ($this->webTools === null) {
+            $this->webTools = WebTools::fromSettings(resolve(SettingsRepositoryInterface::class)) ?? false;
+        }
+
+        return $this->webTools ?: null;
     }
 
     /**
@@ -404,7 +394,7 @@ class Agent
      */
     private function runTools(array $messages, $response)
     {
-        $tools = new Tools(Readers::crossDiscussion($this->currentAsker));
+        $tools = new Tools(Readers::crossDiscussion($this->currentAsker), $this->webTools());
         $fence = new Fence();
         $runs = 0;
 

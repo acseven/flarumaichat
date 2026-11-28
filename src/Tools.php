@@ -20,13 +20,13 @@ class Tools
     private const MAX_QUERY_CHARS = 64;
     private const READ_CHARS = 2000;
 
-    public function __construct(private User $reader)
+    public function __construct(private User $reader, private ?WebTools $web = null)
     {
     }
 
     /**
-     * The OpenAI-style tool definitions, merged with any provider-native tool
-     * (the z.ai web search) rather than overwriting it.
+     * The OpenAI-style definitions of the thread tools; the web tools bring
+     * their own (WebTools::definitions()).
      */
     public static function definitions(): array
     {
@@ -64,6 +64,10 @@ class Tools
     public function run(string $name, array $args): string
     {
         try {
+            if ($this->web?->handles($name)) {
+                return $this->web->run($name, $args);
+            }
+
             return match ($name) {
                 'read_thread' => $this->readThread($args),
                 'search_threads' => $this->searchThreads($args),

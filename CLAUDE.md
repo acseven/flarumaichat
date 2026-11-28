@@ -38,7 +38,8 @@ All are rows of `wszdb-flarumaichat.*`, edited on the extension page.
 | `related_threads`, `related_threads_count` | Quote discussions whose title is about the same thing. Off by default. |
 | `tools_enabled` | Let the model call `read_thread` / `search_threads` while answering. Off by default. |
 | `mentions` | Answer a post that calls the assistant by name, past its reply count for that discussion. A member of a `manual-override-groups` group is answered past a group or tag block and past `enabled-tags` too. Off by default. |
-| `glm_thinking`, `web_search`, `web_search_domains` | z.ai GLM options. |
+| `glm_thinking` | z.ai GLM thinking mode. |
+| `web_search`, `web_search_domains` | Function tools `web_search` / `read_page` (`WebTools`), run through z.ai's standalone `/web_search` (search-prime) and `/reader` endpoints and held to the domain list; no domain listed means off. GLM's native `web_search` tool entry is not sent: it is accepted and silently ignored. |
 
 Two guards decide whether the assistant may answer: `Silence::reason()` (the
 discussion and the post's author) and, for the post control and a mention,
@@ -65,6 +66,7 @@ php -d zend.assertions=1 scripts/test-history.php
 php -d zend.assertions=1 scripts/test-linked-discussions.php
 php -d zend.assertions=1 scripts/test-threads-tools.php
 php -d zend.assertions=1 scripts/test-mentions.php
+php -d zend.assertions=1 scripts/test-web-tools.php
 php scripts/test-usage.php
 ```
 
